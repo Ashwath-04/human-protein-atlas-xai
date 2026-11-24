@@ -6,17 +6,17 @@ compartments** a protein occupies. Thresholds are tuned per class on validation 
 **Grad-CAM** shows which regions drove each prediction, and the model is served by a
 CPU **FastAPI** backend behind a **Next.js** site deployable to **Vercel**.
 
-> **Measured result (held-out test split, 4,636 images): macro F1 = 0.558**, micro F1 = 0.706,
-> macro ROC AUC = 0.938. Three full training runs gave 0.557 / 0.565 / 0.558.
+> **Measured result (held-out test split, 4,636 images): macro F1 = 0.571**, micro F1 = 0.719,
+> macro ROC AUC = 0.949 (retrained model, focal loss). Earlier weighted-BCE runs gave 0.557 / 0.565 / 0.558.
 
 ## Results at a glance
 
 <table>
-<tr><td width="50%"><img src="reports/figures/per_class_f1_full_weighted_bce_224.png" alt="Per-class F1 on the test split (28 classes)"><br><sub>Per-class F1 on the test split (28 classes)</sub></td><td width="50%"><img src="reports/figures/training_curves_full_weighted_bce_224.png" alt="Training curves (served model)"><br><sub>Training curves (served model)</sub></td></tr>
-<tr><td width="50%"><img src="reports/figures/gradcam/gradcam_43bd40fa-bbc3-11e8-b2bc-ac1f6b6435d0.png" alt="Grad-CAM + gradient x input explanation"><br><sub>Grad-CAM + gradient x input explanation</sub></td><td width="50%"><img src="reports/figures/threshold_comparison_full_weighted_bce_224.png" alt="Fixed vs global vs per-class thresholds"><br><sub>Fixed vs global vs per-class thresholds</sub></td></tr>
+<tr><td width="50%"><img src="reports/figures/per_class_f1_full_focal_224.png" alt="Per-class F1 on the test split (28 classes)"><br><sub>Per-class F1 on the test split (28 classes)</sub></td><td width="50%"><img src="reports/figures/training_curves_full_focal_224.png" alt="Training curves (served model)"><br><sub>Training curves (served model)</sub></td></tr>
+<tr><td width="50%"><img src="reports/figures/gradcam/gradcam_43bd40fa-bbc3-11e8-b2bc-ac1f6b6435d0.png" alt="Grad-CAM + gradient x input explanation"><br><sub>Grad-CAM + gradient x input explanation</sub></td><td width="50%"><img src="reports/figures/threshold_comparison_full_focal_224.png" alt="Fixed vs global vs per-class thresholds"><br><sub>Fixed vs global vs per-class thresholds</sub></td></tr>
 </table>
 
-All figures are in [`reports/figures/`](reports/figures/). Logs: [`reports/logs/`](reports/logs/) (data preparation, three full training runs, and a re-evaluation of the saved checkpoint that reproduces the test metrics).
+All figures are in [`reports/figures/`](reports/figures/). Logs: [`reports/logs/`](reports/logs/) (the retrain of the served model in `run_all_full_v002.log`, the three earlier weighted-BCE runs, and a re-evaluation of the run-3 checkpoint that reproduced its saved metrics).
 
 ---
 
@@ -214,8 +214,8 @@ CPU cost (2 threads, measured): prediction 9 ms / Grad-CAM 38 ms at 224 px, and 
 ## 9. Results
 
 All numbers below are measured on the **held-out test split (4,636 images)**. That split
-was not used for training, model selection or threshold tuning. Served model: run 3
-(`full` profile: 224 px, weighted BCE, 20 epochs, best validation epoch 11, 8-way TTA).
+was not used for training, model selection or threshold tuning. Served model: run 4
+(`full` profile: 224 px, focal loss, 20 epochs, best validation epoch 20, 8-way TTA).
 Sources: `backend/models/eval.json`, `reports/metrics/`, `reports/figures/`, and
 `runs/<timestamp>_*/` for every run.
 
@@ -236,24 +236,24 @@ Sources: `backend/models/eval.json`, `reports/metrics/`, `reports/figures/`, and
 
 | Loss | Val macro F1 |
 |---|---|
-| BCE | 0.490 |
-| focal (γ=2) | 0.497 |
-| **weighted BCE** (√(neg/pos), capped 10) | **0.501** |
+| BCE | 0.480 |
+| weighted BCE (√(neg/pos), capped 10) | 0.497 |
+| **focal (γ=2)** | **0.504** |
 
-Weighted BCE was selected. The margin (~0.01) is within single-run noise, so the honest
-reading is that class weighting helps slightly, if at all; per-class thresholds do
-most of the imbalance work.
+Focal loss was selected in this run; an earlier comparison on the same split picked weighted BCE
+(0.501 vs focal 0.497). All three losses sit within 0.024 of each other, so the choice is within
+single-run noise; per-class thresholds do most of the imbalance work.
 
 ### Test metrics by threshold strategy (served model)
 
 | Strategy (chosen on validation) | Macro F1 | Micro F1 | Samples F1 | Exact match |
 |---|---|---|---|---|
-| fixed 0.5 | 0.523 | 0.688 | 0.692 | 0.372 |
-| global 0.60 | 0.523 | 0.692 | 0.682 | 0.408 |
-| **per-class** | **0.558** | **0.706** | **0.707** | **0.406** |
+| fixed 0.5 | 0.539 | 0.691 | 0.664 | 0.435 |
+| global 0.38 | 0.565 | 0.701 | 0.706 | 0.388 |
+| **per-class** | **0.571** | **0.719** | **0.719** | **0.436** |
 
-Threshold-free: macro ROC AUC **0.938**, macro average precision 0.603. Validation macro F1
-with the same per-class thresholds was 0.611. The 0.05 gap to test is the optimism of
+Threshold-free: macro ROC AUC **0.949**, macro average precision 0.654. Validation macro F1
+with the same per-class thresholds was 0.655. The 0.08 gap to test is the optimism of
 scoring thresholds on the data they were tuned on, which is why test is what's reported.
 
 ### Run-to-run variation (full profile)
@@ -262,34 +262,34 @@ scoring thresholds on the data they were tuned on, which is why test is what's r
 |---|---|---|---|---|
 | 1 | early stopping patience 5 (stopped at epoch 16) | 0.584 | 0.557 | 0.698 |
 | 2 | stopping allowed only after 75% of epochs (still stopped at 16) | 0.574 | 0.565 | 0.707 |
-| 3 | full 20-epoch OneCycle schedule (**served**) | 0.562 | 0.558 | 0.706 |
+| 3 | full 20-epoch OneCycle schedule, weighted BCE | 0.562 | 0.558 | 0.706 |
+| 4 | retrain: loss comparison re-run, focal loss selected, full schedule (**served**) | 0.570 | 0.571 | 0.719 |
 
-Running the full low-learning-rate tail did not help; the best validation epoch was 11
-in all three runs. The ~0.56 plateau comes from the model and resolution, not the schedule.
+With weighted BCE, the full low-learning-rate tail did not help (best validation epoch 11 in runs 1–3).
+With focal loss the best validation epoch was 20, and test macro F1 rose by about 0.01, which is close to
+the run-to-run spread. The ~0.56–0.57 plateau comes mainly from the model and resolution.
 
 ### Per-class F1 (test, per-class thresholds)
 
 | Class | n | F1 | | Class | n | F1 |
 |---|---|---|---|---|---|---|
-| Microtubules | 160 | 0.840 | | Centrosome | 220 | 0.559 |
-| Nucleoplasm | 1935 | 0.825 | | Endoplasmic reticulum | 150 | 0.545 |
-| Nuclear membrane | 188 | 0.758 | | Cytoplasmic bodies | 49 | 0.488 |
-| Mitochondria | 443 | 0.757 | | Microtubule organizing center | 138 | 0.480 |
-| Golgi apparatus | 424 | 0.755 | | Peroxisomes | 8 | 0.462 |
-| Nucleoli | 541 | 0.713 | | Lipid droplets | 26 | 0.448 |
-| Cytosol | 1231 | 0.672 | | Cytokinetic bridge | 80 | 0.376 |
-| Nuclear speckles | 280 | 0.665 | | Endosomes | 7 | 0.375 |
-| Intermediate filaments | 164 | 0.652 | | Mitotic spindle | 32 | 0.364 |
-| Aggresome | 48 | 0.646 | | Rods & rings | 2 | 0.333 |
-| Nucleoli fibrillar center | 234 | 0.642 | | Lysosomes | 4 | 0.267 |
-| Plasma membrane | 566 | 0.640 | | Microtubule ends | 3 | 0.000 |
-| Nuclear bodies | 375 | 0.633 | | | | |
-| Actin filaments | 103 | 0.596 | | | | |
-| Focal adhesion sites | 79 | 0.582 | | | | |
-| Cell junctions | 120 | 0.563 | | | | |
+| Microtubules | 160 | 0.855 | | Endoplasmic reticulum | 150 | 0.601 |
+| Nucleoplasm | 1935 | 0.834 | | Focal adhesion sites | 79 | 0.592 |
+| Nuclear membrane | 188 | 0.775 | | Cell junctions | 120 | 0.563 |
+| Golgi apparatus | 424 | 0.771 | | Centrosome | 220 | 0.560 |
+| Mitochondria | 443 | 0.751 | | Lysosomes | 4 | 0.545 |
+| Intermediate filaments | 164 | 0.716 | | Microtubule organizing center | 138 | 0.542 |
+| Nucleoli | 541 | 0.704 | | Endosomes | 7 | 0.500 |
+| Aggresome | 48 | 0.698 | | Cytoplasmic bodies | 49 | 0.468 |
+| Cytosol | 1231 | 0.688 | | Mitotic spindle | 32 | 0.431 |
+| Actin filaments | 103 | 0.683 | | Peroxisomes | 8 | 0.400 |
+| Plasma membrane | 566 | 0.676 | | Lipid droplets | 26 | 0.378 |
+| Nucleoli fibrillar center | 234 | 0.641 | | Cytokinetic bridge | 80 | 0.348 |
+| Nuclear bodies | 375 | 0.639 | | Microtubule ends | 3 | 0.000 |
+| Nuclear speckles | 280 | 0.632 | | Rods & rings | 2 | 0.000 |
 
-**Why macro F1 stops near 0.56:** the model *ranks* rare classes well (ROC AUC: Lysosomes
-0.998, Endosomes 0.992, Peroxisomes 0.996), but those classes have only 2–8 test positives.
+**Why macro F1 stops near 0.57:** the model *ranks* rare classes well (ROC AUC: Lysosomes
+0.999, Endosomes 0.993, Peroxisomes 0.995), but those classes have only 2–8 test positives.
 One or two misses swing their F1 by 0.2–0.5, and each class weighs 1/28 of macro F1. The
 mitosis-related classes (Mitotic spindle, Cytokinetic bridge) are hard for a different
 reason: they depend on fine structure that is lost at 224 px.
@@ -297,7 +297,7 @@ reason: they depend on fine structure that is lost at 224 px.
 ### Explainability
 
 Grad-CAM and gradient × input figures for 8 test images are in `reports/figures/gradcam/`.
-Averaged over those examples, gradient × input attributes **44% of the evidence to the green
+Averaged over those examples, gradient × input attributes **46% of the evidence to the green
 protein channel**, 24% to yellow (ER), 20% to red (microtubules) and 12% to blue (nucleus).
 The model mostly reads the protein channel and uses the landmarks as context.
 
@@ -483,7 +483,7 @@ human-protein-atlas-xai/
 
 ## 15. Limitations
 
-- **Macro F1 plateaus near 0.56** across three full runs (§9); rare classes dominate the gap.
+- **Macro F1 plateaus near 0.56–0.57** across four full runs (§9); rare classes dominate the gap.
 - **Rare classes:** several classes have only tens of images, and a 15% test split gives a
   handful of positives each, so their F1 values (and therefore macro F1) are noisy.
   Reporting `macro_f1_present` and per-class support makes this visible.

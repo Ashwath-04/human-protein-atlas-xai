@@ -44,3 +44,7 @@ mlflow.db
 .venv/
 # demo microscopy images exported from the Kaggle data (scripts/export_samples.py)
 frontend/public/samples/
+
+# pipeline outputs that are not part of the repository
+runs/
+reports/submission.csv

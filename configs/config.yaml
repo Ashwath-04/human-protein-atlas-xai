@@ -40,7 +40,7 @@ train:
   weight_decay: 0.0001
   scheduler: onecycle             # onecycle | cosine | plateau
   warmup_pct: 0.1
-  loss: weighted_bce              # bce | weighted_bce | focal  (weighted_bce won the 6-epoch validation comparison)
+  loss: focal                     # bce | weighted_bce | focal  (focal won the latest 6-epoch validation comparison; margins are within noise)
   focal_gamma: 2.0
   pos_weight_cap: 10.0            # for weighted_bce
   grad_accum_steps: 1
