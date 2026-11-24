@@ -1,0 +1,4 @@
+[eval] run=verify_full_weighted_bce_224 tta=True global t=0.60; selected=per_class
+[eval]   test fixed_0.5  macroF1 0.5227  microF1 0.6877  samplesF1 0.6919  exact 0.3721
+[eval]   test global     macroF1 0.5225  microF1 0.6916  samplesF1 0.6818  exact 0.4075
+[eval]   test per_class  macroF1 0.5585  microF1 0.7056  samplesF1 0.7072  exact 0.4057

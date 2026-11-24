@@ -1,0 +1,84 @@
+# Human Protein Atlas (HPA) multi-label classification: experiment configuration.
+#
+# Select a run profile with the MODE environment variable (smoke | dev | full | hires) or
+# `--mode`. Any value in the selected profile can be overridden with environment
+# variables: DATA_FRACTION, MAX_SAMPLES, IMAGE_SIZE, EPOCHS, BATCH_SIZE, NUM_WORKERS,
+# LOSS, LR.
+
+seed: 42
+mode: dev
+
+paths:
+  data_dir: data/raw              # extract the Kaggle zip here (train.csv + train/)
+  train_csv: data/raw/train.csv
+  image_dir: data/raw/train
+  synthetic_dir: data/synthetic   # generated automatically for smoke tests
+  cache_dir: data/cache           # resized uint8 memmaps (fast training)
+  splits_dir: data/splits         # train/val/test assignment + duplicate groups
+  checkpoint_dir: checkpoints     # per-run checkpoints (git-ignored)
+  model_dir: backend/models       # exported model served by the API
+  reports_dir: reports
+
+data:
+  channels: [red, green, blue, yellow]
+  val_fraction: 0.15              # early stopping + threshold selection
+  test_fraction: 0.15             # held out, reported once
+  dedup: true                     # group near-duplicate images before splitting
+  dedup_hamming: 3                # max dHash distance (per channel, 64-bit) for "duplicate"
+  use_cache: true                 # build/read resized memmap instead of decoding PNGs every epoch
+  num_workers: 8
+
+model:
+  arch: mobilenet_v2
+  pretrained: true                # ImageNet weights (first conv adapted to 4 channels)
+  dropout: 0.2
+  yellow_init: mean_rg            # mean_rg | zeros | random
+
+train:
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  scheduler: onecycle             # onecycle | cosine | plateau
+  warmup_pct: 0.1
+  loss: weighted_bce              # bce | weighted_bce | focal  (weighted_bce won the 6-epoch validation comparison)
+  focal_gamma: 2.0
+  pos_weight_cap: 10.0            # for weighted_bce
+  grad_accum_steps: 1
+  amp: true                       # mixed precision when CUDA is available
+  early_stopping_patience: 5
+  early_stopping_start: 1.0       # 1.0 = never stop before the schedule ends: OneCycle converges in its low-LR tail
+  grad_clip: 1.0
+
+augment:
+  flips_rot90: true               # dihedral group: microscopy has no canonical orientation
+  random_resized_crop: [0.75, 1.0]
+  intensity_jitter: 0.15          # per-channel brightness/contrast factor range
+
+eval:
+  tta: true                       # average over flips at evaluation time
+  threshold_grid: [0.05, 0.95, 0.01]
+
+modes:
+  smoke:                          # seconds on CPU; uses synthetic data if real data is absent
+    max_samples: 96
+    image_size: 64
+    epochs: 2
+    batch_size: 16
+    pretrained: false
+    num_workers: 0
+    use_cache: false
+  dev:                            # a quick real-data run on a laptop GPU
+    data_fraction: 0.25
+    image_size: 224
+    epochs: 10
+    batch_size: 48
+  full:                           # all 31,072 training images at the brief's 224 px (~30 s/epoch on an RTX 5060 laptop)
+    data_fraction: 1.0
+    image_size: 224
+    epochs: 20
+    batch_size: 64
+  hires:                          # optional experiment: all images at 384 px (~3.5 min/epoch, ~3x the compute)
+    data_fraction: 1.0
+    image_size: 384
+    epochs: 30
+    batch_size: 32

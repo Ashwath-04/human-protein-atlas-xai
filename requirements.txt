@@ -1,0 +1,28 @@
+# Training + development. Install PyTorch first for your platform, e.g. CUDA 12.8:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+# (CPU only: --index-url https://download.pytorch.org/whl/cpu)
+torch>=2.4
+torchvision>=0.19
+numpy>=2.0
+pandas>=2.2
+scikit-learn>=1.5
+iterative-stratification>=0.1.9
+pillow>=11.0
+matplotlib>=3.9
+pyyaml>=6.0
+kaggle>=1.6
+# API
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pydantic>=2.7
+# optional ONNX export
+onnx>=1.16
+onnxruntime>=1.18
+# notebooks + tests
+jupyter
+nbformat
+nbconvert
+ipykernel
+pytest>=8.0
+httpx>=0.27

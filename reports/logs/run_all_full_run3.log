@@ -1,0 +1,83 @@
+
+$ .\.venv\Scripts\python.exe -m training.prepare_data --mode full
+[prepare] mode=full csv=.\data\raw\train.csv synthetic=False
+[prepare] 31072 rows in csv, 31072 with all 4 channels on disk
+[prepare] using 31072 samples
+[prepare] reusing cache .\data\cache\full_224.u8
+[prepare] near-duplicate pairs: 423, rows merged into groups: 402, pairs with different labels: 0
+[prepare] splits: {'train': 21761, 'val': 4675, 'test': 4636}
+[prepare] channel mean [0.080092, 0.052583, 0.054519, 0.082417] std [0.129194, 0.09734, 0.149935, 0.132321]
+[prepare] wrote .\data\splits\full_splits.csv
+
+$ .\.venv\Scripts\python.exe -m training.train --mode full
+[train] run=full_weighted_bce_224 device=cuda amp=True sizes: train=21761 val=4675 test=4636 img=224
+[train] ep 01/20 loss 0.3913 val_bce 0.1712 macroF1@0.5 0.2663 macroF1@0.42 0.2756 microF1@0.5 0.5266 (124.9s) *
+[train] ep 02/20 loss 0.2915 val_bce 0.1550 macroF1@0.5 0.3652 macroF1@0.36 0.3791 microF1@0.5 0.5729 (28.2s) *
+[train] ep 03/20 loss 0.2608 val_bce 0.1423 macroF1@0.5 0.3661 macroF1@0.42 0.3695 microF1@0.5 0.5693 (27.3s)
+[train] ep 04/20 loss 0.2435 val_bce 0.1470 macroF1@0.5 0.4225 macroF1@0.55 0.4226 microF1@0.5 0.5836 (27.9s) *
+[train] ep 05/20 loss 0.2312 val_bce 0.1448 macroF1@0.5 0.4214 macroF1@0.47 0.4228 microF1@0.5 0.5846 (27.3s) *
+[train] ep 06/20 loss 0.2185 val_bce 0.1343 macroF1@0.5 0.4413 macroF1@0.47 0.4525 microF1@0.5 0.6091 (27.2s) *
+[train] ep 07/20 loss 0.2116 val_bce 0.1472 macroF1@0.5 0.3854 macroF1@0.24 0.3881 microF1@0.5 0.5730 (27.4s)
+[train] ep 08/20 loss 0.2029 val_bce 0.1355 macroF1@0.5 0.4674 macroF1@0.46 0.4766 microF1@0.5 0.6172 (27.2s) *
+[train] ep 09/20 loss 0.1959 val_bce 0.1390 macroF1@0.5 0.4793 macroF1@0.64 0.5050 microF1@0.5 0.6054 (27.2s) *
+[train] ep 10/20 loss 0.1868 val_bce 0.1294 macroF1@0.5 0.4984 macroF1@0.54 0.5044 microF1@0.5 0.6257 (27.2s)
+[train] ep 11/20 loss 0.1814 val_bce 0.1132 macroF1@0.5 0.5563 macroF1@0.64 0.5621 microF1@0.5 0.6721 (27.1s) *
+[train] ep 12/20 loss 0.1715 val_bce 0.1206 macroF1@0.5 0.4914 macroF1@0.69 0.5091 microF1@0.5 0.6487 (27.2s)
+[train] ep 13/20 loss 0.1637 val_bce 0.1194 macroF1@0.5 0.5373 macroF1@0.58 0.5520 microF1@0.5 0.6560 (27.2s)
+[train] ep 14/20 loss 0.1561 val_bce 0.1194 macroF1@0.5 0.4949 macroF1@0.63 0.5108 microF1@0.5 0.6554 (27.2s)
+[train] ep 15/20 loss 0.1480 val_bce 0.1099 macroF1@0.5 0.5368 macroF1@0.61 0.5475 microF1@0.5 0.6722 (27.1s)
+[train] ep 16/20 loss 0.1413 val_bce 0.1138 macroF1@0.5 0.5236 macroF1@0.68 0.5426 microF1@0.5 0.6606 (27.2s)
+[train] ep 17/20 loss 0.1331 val_bce 0.1114 macroF1@0.5 0.5297 macroF1@0.76 0.5507 microF1@0.5 0.6684 (27.3s)
+[train] ep 18/20 loss 0.1291 val_bce 0.1115 macroF1@0.5 0.5439 macroF1@0.69 0.5528 microF1@0.5 0.6717 (27.2s)
+[train] ep 19/20 loss 0.1264 val_bce 0.1114 macroF1@0.5 0.5392 macroF1@0.66 0.5516 microF1@0.5 0.6677 (27.2s)
+[train] ep 20/20 loss 0.1243 val_bce 0.1102 macroF1@0.5 0.5346 macroF1@0.68 0.5574 microF1@0.5 0.6685 (27.1s)
+[train] early stopping after 20 epochs (no val improvement for 9)
+[train] best val macro F1 (global-threshold, selection metric): 0.5621
+[eval] run=full_weighted_bce_224 tta=True global t=0.60; selected=per_class
+[eval]   test fixed_0.5  macroF1 0.5227  microF1 0.6877  samplesF1 0.6919  exact 0.3721
+[eval]   test global     macroF1 0.5225  microF1 0.6916  samplesF1 0.6818  exact 0.4075
+[eval]   test per_class  macroF1 0.5584  microF1 0.7055  samplesF1 0.7071  exact 0.4057
+[eval] exported model -> .\backend\models\hpa_mobilenetv2.pt
+
+$ .\.venv\Scripts\python.exe -m training.gradcam --mode full --n 8
+[gradcam] gradcam_4f4a47be-bbb0-11e8-b2ba-ac1f6b6435d0.png: target=Nuclear bodies p=0.51 truth=['Nucleoplasm', 'Cytosol']
+[gradcam] gradcam_93bed780-bbaf-11e8-b2ba-ac1f6b6435d0.png: target=Cytosol p=0.85 truth=['Centrosome']
+[gradcam] gradcam_493b28c6-bbc8-11e8-b2bc-ac1f6b6435d0.png: target=Nucleoli fibrillar center p=0.75 truth=['Nucleoli fibrillar center']
+[gradcam] gradcam_43bd40fa-bbc3-11e8-b2bc-ac1f6b6435d0.png: target=Nucleoplasm p=0.95 truth=['Nucleoplasm', 'Plasma membrane']
+[gradcam] gradcam_b28c994e-bbb0-11e8-b2ba-ac1f6b6435d0.png: target=Nuclear bodies p=0.95 truth=['Nucleoplasm', 'Nuclear bodies']
+[gradcam] gradcam_a5d8c9a0-bbc6-11e8-b2bc-ac1f6b6435d0.png: target=Nuclear speckles p=1.00 truth=['Nuclear speckles']
+[gradcam] gradcam_1a6bd32a-bbc2-11e8-b2bb-ac1f6b6435d0.png: target=Focal adhesion sites p=0.75 truth=['Focal adhesion sites']
+[gradcam] gradcam_a8d052a6-bbba-11e8-b2ba-ac1f6b6435d0.png: target=Microtubules p=0.98 truth=['Microtubules']
+[gradcam] mean evidence share by channel: {'red': 0.198, 'green': 0.443, 'blue': 0.121, 'yellow': 0.239}
+
+$ .\.venv\Scripts\python.exe scripts/export_samples.py --mode full --n 6
+exported 6 samples to .\frontend\public\samples
+
+$ .\.venv\Scripts\python.exe scripts/sync_frontend.py
+wrote .\frontend\lib\data\results.json (status=trained)
+
+$ .\.venv\Scripts\python.exe notebooks/build_notebooks.py
+wrote .\notebooks\01_eda.ipynb
+wrote .\notebooks\02_results.ipynb
+
+$ .\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name hpa-xai
+Installed kernelspec hpa-xai in .\.venv\share\jupyter\kernels\hpa-xai
+
+$ .\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=hpa-xai --ExecutePreprocessor.timeout=1800 notebooks/01_eda.ipynb notebooks/02_results.ipynb
+[NbConvertApp] Converting notebook notebooks/01_eda.ipynb to notebook
+<site-packages>\zmq\_future.py:718: RuntimeWarning: Proactor event loop does not implement add_reader family of methods required for zmq. Registering an additional selector thread for add_reader support via tornado. Use `asyncio.set_event_loop_policy(WindowsSelectorEventLoopPolicy())` to avoid this warning.
+  self._get_loop()
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 2857040 bytes to notebooks\01_eda.ipynb
+[NbConvertApp] Converting notebook notebooks/02_results.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 6224035 bytes to notebooks\02_results.ipynb
+
+$ .\.venv\Scripts\python.exe -m training.predict_test
+386 images had no class above threshold -> arg-max assigned
+wrote .\reports\submission.csv (11702 rows, 1.73 labels/image)
+
+$ .\.venv\Scripts\python.exe scripts/archive_run.py --label full_cfg
+archived 46 files -> .\runs\2026-10-07_0937_full_cfg
+
+Done. Metrics: backend/models/eval.json · figures: reports/figures/ · archived under runs/.

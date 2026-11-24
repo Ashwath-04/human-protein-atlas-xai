@@ -1,0 +1,123 @@
+
+$ .\.venv\Scripts\python.exe -m training.prepare_data --mode full
+[prepare] mode=full csv=.\data\raw\train.csv synthetic=False
+[prepare] 31072 rows in csv, 31072 with all 4 channels on disk
+[prepare] using 31072 samples
+[prepare] reusing cache .\data\cache\full_224.u8
+[prepare] near-duplicate pairs: 423, rows merged into groups: 402, pairs with different labels: 0
+[prepare] splits: {'train': 21761, 'val': 4675, 'test': 4636}
+[prepare] channel mean [0.080092, 0.052583, 0.054519, 0.082417] std [0.129194, 0.09734, 0.149935, 0.132321]
+[prepare] wrote .\data\splits\full_splits.csv
+
+$ .\.venv\Scripts\python.exe -m training.train --mode full --loss bce --run-name cmp_bce --no-eval --resume
+[train] run=cmp_bce device=cuda amp=True sizes: train=21761 val=4675 test=4636 img=224
+[train] --resume: no train_state.pt found, starting from scratch
+[train] ep 01/6 loss 0.1760 val_bce 0.1415 macroF1@0.5 0.2104 macroF1@0.14 0.2778 microF1@0.5 0.5280 (146.0s) *
+[train] ep 02/6 loss 0.1121 val_bce 0.1133 macroF1@0.5 0.3044 macroF1@0.18 0.3648 microF1@0.5 0.5731 (30.0s) *
+[train] ep 03/6 loss 0.1019 val_bce 0.1105 macroF1@0.5 0.3152 macroF1@0.18 0.3766 microF1@0.5 0.5938 (30.8s) *
+[train] ep 04/6 loss 0.0944 val_bce 0.1025 macroF1@0.5 0.3576 macroF1@0.10 0.4223 microF1@0.5 0.6353 (30.6s) *
+[train] ep 05/6 loss 0.0873 val_bce 0.0969 macroF1@0.5 0.3855 macroF1@0.10 0.4797 microF1@0.5 0.6541 (30.3s) *
+[train] ep 06/6 loss 0.0825 val_bce 0.0976 macroF1@0.5 0.3931 macroF1@0.10 0.4904 microF1@0.5 0.6574 (30.3s) *
+[train] best val macro F1 (global-threshold, selection metric): 0.4904
+
+$ .\.venv\Scripts\python.exe -m training.train --mode full --loss weighted_bce --run-name cmp_weighted_bce --no-eval --resume
+[train] run=cmp_weighted_bce device=cuda amp=True sizes: train=21761 val=4675 test=4636 img=224
+[train] --resume: no train_state.pt found, starting from scratch
+[train] ep 01/6 loss 0.3708 val_bce 0.1996 macroF1@0.5 0.2541 macroF1@0.41 0.2598 microF1@0.5 0.4373 (141.0s) *
+[train] ep 02/6 loss 0.2726 val_bce 0.1676 macroF1@0.5 0.4069 macroF1@0.49 0.4101 microF1@0.5 0.5498 (32.4s) *
+[train] ep 03/6 loss 0.2433 val_bce 0.1343 macroF1@0.5 0.4048 macroF1@0.29 0.4374 microF1@0.5 0.5923 (30.8s) *
+[train] ep 04/6 loss 0.2194 val_bce 0.1353 macroF1@0.5 0.4663 macroF1@0.48 0.4797 microF1@0.5 0.6136 (30.5s) *
+[train] ep 05/6 loss 0.1992 val_bce 0.1233 macroF1@0.5 0.4818 macroF1@0.45 0.4983 microF1@0.5 0.6435 (30.5s) *
+[train] ep 06/6 loss 0.1839 val_bce 0.1239 macroF1@0.5 0.4844 macroF1@0.64 0.5008 microF1@0.5 0.6428 (30.8s) *
+[train] best val macro F1 (global-threshold, selection metric): 0.5008
+
+$ .\.venv\Scripts\python.exe -m training.train --mode full --loss focal --run-name cmp_focal --no-eval --resume
+[train] run=cmp_focal device=cuda amp=True sizes: train=21761 val=4675 test=4636 img=224
+[train] --resume: no train_state.pt found, starting from scratch
+[train] ep 01/6 loss 0.0463 val_bce 0.2010 macroF1@0.5 0.2024 macroF1@0.31 0.2877 microF1@0.5 0.5222 (152.9s) *
+[train] ep 02/6 loss 0.0313 val_bce 0.1990 macroF1@0.5 0.2984 macroF1@0.33 0.3557 microF1@0.5 0.5564 (31.4s) *
+[train] ep 03/6 loss 0.0283 val_bce 0.1864 macroF1@0.5 0.3033 macroF1@0.36 0.3771 microF1@0.5 0.5799 (31.2s) *
+[train] ep 04/6 loss 0.0260 val_bce 0.1796 macroF1@0.5 0.3471 macroF1@0.33 0.4519 microF1@0.5 0.6188 (30.8s) *
+[train] ep 05/6 loss 0.0240 val_bce 0.1657 macroF1@0.5 0.3838 macroF1@0.37 0.4966 microF1@0.5 0.6427 (30.5s) *
+[train] ep 06/6 loss 0.0223 val_bce 0.1631 macroF1@0.5 0.3881 macroF1@0.34 0.4934 microF1@0.5 0.6485 (30.3s)
+[train] best val macro F1 (global-threshold, selection metric): 0.4966
+
+[loss comparison] {
+  "epochs": 6,
+  "metric": "val macro F1 @ best global threshold (no TTA)",
+  "results": {
+    "bce": 0.4904454298807433,
+    "weighted_bce": 0.5007671443188597,
+    "focal": 0.4965816284970554
+  },
+  "selected": "weighted_bce"
+}
+
+$ .\.venv\Scripts\python.exe -m training.train --mode full
+[train] run=full_weighted_bce_224 device=cuda amp=True sizes: train=21761 val=4675 test=4636 img=224
+[train] ep 01/20 loss 0.3911 val_bce 0.1686 macroF1@0.5 0.2745 macroF1@0.41 0.2824 microF1@0.5 0.5427 (133.1s) *
+[train] ep 02/20 loss 0.2913 val_bce 0.1614 macroF1@0.5 0.3743 macroF1@0.54 0.3752 microF1@0.5 0.5640 (30.5s) *
+[train] ep 03/20 loss 0.2609 val_bce 0.1552 macroF1@0.5 0.3312 macroF1@0.29 0.3653 microF1@0.5 0.5207 (30.8s)
+[train] ep 04/20 loss 0.2443 val_bce 0.1501 macroF1@0.5 0.4313 macroF1@0.45 0.4322 microF1@0.5 0.5797 (30.6s) *
+[train] ep 05/20 loss 0.2316 val_bce 0.1457 macroF1@0.5 0.4122 macroF1@0.59 0.4190 microF1@0.5 0.5767 (30.5s)
+[train] ep 06/20 loss 0.2196 val_bce 0.1219 macroF1@0.5 0.4784 macroF1@0.52 0.4814 microF1@0.5 0.6526 (30.7s) *
+[train] ep 07/20 loss 0.2120 val_bce 0.1493 macroF1@0.5 0.3968 macroF1@0.55 0.3993 microF1@0.5 0.5736 (30.6s)
+[train] ep 08/20 loss 0.2030 val_bce 0.1390 macroF1@0.5 0.4436 macroF1@0.38 0.4438 microF1@0.5 0.6088 (30.3s)
+[train] ep 09/20 loss 0.1963 val_bce 0.1363 macroF1@0.5 0.4704 macroF1@0.58 0.4798 microF1@0.5 0.6111 (35.3s)
+[train] ep 10/20 loss 0.1875 val_bce 0.1364 macroF1@0.5 0.4820 macroF1@0.59 0.4916 microF1@0.5 0.6168 (30.9s) *
+[train] ep 11/20 loss 0.1815 val_bce 0.1124 macroF1@0.5 0.5753 macroF1@0.65 0.5836 microF1@0.5 0.6770 (29.0s) *
+[train] ep 12/20 loss 0.1715 val_bce 0.1169 macroF1@0.5 0.5239 macroF1@0.64 0.5372 microF1@0.5 0.6528 (27.2s)
+[train] ep 13/20 loss 0.1638 val_bce 0.1151 macroF1@0.5 0.5342 macroF1@0.73 0.5423 microF1@0.5 0.6585 (27.3s)
+[train] ep 14/20 loss 0.1555 val_bce 0.1214 macroF1@0.5 0.5189 macroF1@0.63 0.5363 microF1@0.5 0.6527 (27.2s)
+[train] ep 15/20 loss 0.1484 val_bce 0.1105 macroF1@0.5 0.5638 macroF1@0.58 0.5758 microF1@0.5 0.6689 (27.3s)
+[train] ep 16/20 loss 0.1410 val_bce 0.1118 macroF1@0.5 0.5718 macroF1@0.55 0.5762 microF1@0.5 0.6703 (27.2s)
+[train] early stopping after 16 epochs (no val improvement for 5)
+[train] best val macro F1 (global-threshold, selection metric): 0.5836
+[eval] run=full_weighted_bce_224 tta=True global t=0.51; selected=per_class
+[eval]   test fixed_0.5  macroF1 0.5367  microF1 0.6889  samplesF1 0.6919  exact 0.3732
+[eval]   test global     macroF1 0.5382  microF1 0.6899  samplesF1 0.6913  exact 0.3764
+[eval]   test per_class  macroF1 0.5574  microF1 0.6983  samplesF1 0.6964  exact 0.3919
+[eval] exported model -> .\backend\models\hpa_mobilenetv2.pt
+
+$ .\.venv\Scripts\python.exe -m training.gradcam --mode full --n 8
+[gradcam] gradcam_4f4a47be-bbb0-11e8-b2ba-ac1f6b6435d0.png: target=Cytoplasmic bodies p=0.69 truth=['Nucleoplasm', 'Cytosol']
+[gradcam] gradcam_93bed780-bbaf-11e8-b2ba-ac1f6b6435d0.png: target=Cytosol p=0.80 truth=['Centrosome']
+[gradcam] gradcam_493b28c6-bbc8-11e8-b2bc-ac1f6b6435d0.png: target=Cell junctions p=0.83 truth=['Nucleoli fibrillar center']
+[gradcam] gradcam_43bd40fa-bbc3-11e8-b2bc-ac1f6b6435d0.png: target=Nucleoplasm p=0.95 truth=['Nucleoplasm', 'Plasma membrane']
+[gradcam] gradcam_b28c994e-bbb0-11e8-b2ba-ac1f6b6435d0.png: target=Nuclear bodies p=0.96 truth=['Nucleoplasm', 'Nuclear bodies']
+[gradcam] gradcam_a5d8c9a0-bbc6-11e8-b2bc-ac1f6b6435d0.png: target=Nuclear speckles p=1.00 truth=['Nuclear speckles']
+[gradcam] gradcam_1a6bd32a-bbc2-11e8-b2bb-ac1f6b6435d0.png: target=Focal adhesion sites p=0.89 truth=['Focal adhesion sites']
+[gradcam] gradcam_a8d052a6-bbba-11e8-b2ba-ac1f6b6435d0.png: target=Microtubules p=0.94 truth=['Microtubules']
+[gradcam] mean evidence share by channel: {'red': 0.202, 'green': 0.435, 'blue': 0.121, 'yellow': 0.242}
+
+$ .\.venv\Scripts\python.exe scripts/export_samples.py --mode full --n 6
+exported 6 samples to .\frontend\public\samples
+
+$ .\.venv\Scripts\python.exe scripts/sync_frontend.py
+wrote .\frontend\lib\data\results.json (status=trained)
+
+$ .\.venv\Scripts\python.exe notebooks/build_notebooks.py
+wrote .\notebooks\01_eda.ipynb
+wrote .\notebooks\02_results.ipynb
+
+$ .\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name hpa-xai
+Installed kernelspec hpa-xai in .\.venv\share\jupyter\kernels\hpa-xai
+
+$ .\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=hpa-xai --ExecutePreprocessor.timeout=1800 notebooks/01_eda.ipynb notebooks/02_results.ipynb
+[NbConvertApp] Converting notebook notebooks/01_eda.ipynb to notebook
+<site-packages>\zmq\_future.py:718: RuntimeWarning: Proactor event loop does not implement add_reader family of methods required for zmq. Registering an additional selector thread for add_reader support via tornado. Use `asyncio.set_event_loop_policy(WindowsSelectorEventLoopPolicy())` to avoid this warning.
+  self._get_loop()
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 2857040 bytes to notebooks\01_eda.ipynb
+[NbConvertApp] Converting notebook notebooks/02_results.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 6309585 bytes to notebooks\02_results.ipynb
+
+$ .\.venv\Scripts\python.exe -m training.predict_test
+491 images had no class above threshold -> arg-max assigned
+wrote .\reports\submission.csv (11702 rows, 1.62 labels/image)
+
+$ .\.venv\Scripts\python.exe scripts/archive_run.py --label full_weighted_bce
+archived 44 files -> .\runs\2026-10-07_0910_full_weighted_bce
+
+Done. Metrics: backend/models/eval.json · figures: reports/figures/ · archived under runs/.

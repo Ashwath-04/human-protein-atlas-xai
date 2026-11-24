@@ -1,0 +1,24 @@
+[prepare] mode=full csv=.\data\raw\train.csv synthetic=False
+[prepare] 31072 rows in csv, 31072 with all 4 channels on disk
+[prepare] using 31072 samples
+[prepare] building cache .\data\cache\full_224.u8 (31072x224x224x4 uint8 = 6.24 GB)
+  cached 2000/31072 (203 img/s, eta 143s)
+  cached 4000/31072 (171 img/s, eta 158s)
+  cached 6000/31072 (143 img/s, eta 175s)
+  cached 8000/31072 (124 img/s, eta 185s)
+  cached 10000/31072 (108 img/s, eta 195s)
+  cached 12000/31072 (95 img/s, eta 200s)
+  cached 14000/31072 (84 img/s, eta 202s)
+  cached 16000/31072 (76 img/s, eta 197s)
+  cached 18000/31072 (84 img/s, eta 156s)
+  cached 20000/31072 (91 img/s, eta 121s)
+  cached 22000/31072 (98 img/s, eta 92s)
+  cached 24000/31072 (105 img/s, eta 67s)
+  cached 26000/31072 (112 img/s, eta 45s)
+  cached 28000/31072 (118 img/s, eta 26s)
+  cached 30000/31072 (125 img/s, eta 9s)
+  cached 31072/31072 (128 img/s, eta 0s)
+[prepare] near-duplicate pairs: 423, rows merged into groups: 402, pairs with different labels: 0
+[prepare] splits: {'train': 21761, 'val': 4675, 'test': 4636}
+[prepare] channel mean [0.080092, 0.052583, 0.054519, 0.082417] std [0.129194, 0.09734, 0.149935, 0.132321]
+[prepare] wrote .\data\splits\full_splits.csv

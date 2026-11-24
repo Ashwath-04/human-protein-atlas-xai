@@ -1,0 +1,10 @@
+# Inference API (CPU-only PyTorch keeps the image ~4x smaller than the CUDA build)
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.11.0
+torchvision==0.26.0
+numpy>=2.0
+pillow>=11.0
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pydantic>=2.7

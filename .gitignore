@@ -1,0 +1,46 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data (Kaggle data must not be committed; ~19 GB)
+data/raw/*
+!data/raw/.gitkeep
+data/cache/
+data/synthetic/
+data/splits/*.npz
+checkpoints/
+reports/metrics/predictions_*.npz
+reports/figures/_smoke*/
+hf_space/
+
+# Secrets: NEVER commit Kaggle credentials
+kaggle.json
+.env
+.env.*
+!.env.example
+
+# Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/.vercel/
+data/splits/smoke_*
+runs/**/*.pt
+runs/**/*.npz
+
+# --- Portfolio export policy: no datasets, no trained weights in git ---
+data/**
+!data/**/
+!data/**/README.md
+!data/**/.gitkeep
+models/*.joblib
+*.pt
+*.pth
+*.onnx
+*.npz
+mlflow.db
+.venv/
+# demo microscopy images exported from the Kaggle data (scripts/export_samples.py)
+frontend/public/samples/

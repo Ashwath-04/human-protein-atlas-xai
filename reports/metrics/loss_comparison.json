@@ -1,0 +1,10 @@
+{
+  "epochs": 6,
+  "metric": "val macro F1 @ best global threshold (no TTA)",
+  "results": {
+    "bce": 0.4904454298807433,
+    "weighted_bce": 0.5007671443188597,
+    "focal": 0.4965816284970554
+  },
+  "selected": "weighted_bce"
+}

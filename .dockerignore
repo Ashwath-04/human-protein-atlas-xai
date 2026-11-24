@@ -1,0 +1,10 @@
+.venv
+data
+checkpoints
+frontend
+notebooks
+reports
+tests
+**/__pycache__
+**/*.pyc
+.git

@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+/* Dark "microscope" theme: fluorescence images read best on a dark surface. */
+@theme inline {
+  --color-bg: #0d0e10;
+  --color-panel: #16171a;
+  --color-panel-2: #1d1e22;
+  --color-line: #2a2b30;
+  --color-ink: #f4f4f2;
+  --color-ink-2: #c3c2b7;
+  --color-muted: #8f8e88;
+
+  /* categorical chart slots (validated on #16171a, dark mode) */
+  --color-s1: #3987e5;
+  --color-s2: #d95926;
+  --color-s3: #199e70;
+
+  /* microscopy channels */
+  --color-ch-red: #ff4a4a;
+  --color-ch-green: #3ddc6a;
+  --color-ch-blue: #5b8cff;
+  --color-ch-yellow: #ffd23a;
+
+  /* status (reserved) */
+  --color-warn: #e8a317;
+  --color-bad: #e66767;
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+.pixelated {
+  image-rendering: pixelated;
+}
